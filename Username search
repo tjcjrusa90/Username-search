@@ -1,0 +1,35 @@
+#include <iostream>
+#include <string>
+#include <curlpp/cURLpp.hpp>
+#include <curlpp/Easy.hpp>
+#include <curlpp/Options.hpp>
+
+bool checkUsernameExists(const std::string& targetUrl) {
+    try {
+        curlpp::Easy request;
+        request.setOpt(new curlpp::options::Url(targetUrl));
+        request.setOpt(new curlpp::options::NoBody(true)); // Only fetch headers, not the whole page
+        
+        request.perform();
+        
+        long responseCode = request.getInfo<CURLINFO_RESPONSE_CODE>();
+        return (responseCode >= 200 && responseCode < 400);
+        
+    } catch (curlpp::RuntimeError& e) {
+        // Typically throws a 404/410 error if page doesn't exist
+        return false;
+    }
+}
+
+int main() {
+    std::string username = "johndoe123";
+    std::string instagramUrl = "https://instagram.com" + username;
+
+    if (checkUsernameExists(instagramUrl)) {
+        std::cout << "Profile found on Instagram!\n";
+    } else {
+        std::cout << "Instagram account is available.\n";
+    }
+
+    return 0;
+}
